@@ -2887,12 +2887,22 @@ function inicia(){
   el('button','Não',BT,modal).onclick=()=>{responder(false);trocarSenha()};
  }
  function trocarSenha(){
-  modal.textContent='';el('h3','A conta é sua! Troque a senha agora.','',modal);
-  const velha=campo('Senha atual','password',modal),nova=campo('Senha nova','password',modal),m=el('div','','',modal);
-  el('button','Salvar',BT,modal).onclick=()=>{const u=auth.currentUser;
+  modal.textContent='';el('h3','A conta é sua! Troque a senha agora.','margin:4px',modal);
+  const m=el('div','Digite a senha atual e uma senha NOVA, diferente.','margin:4px;color:#ffd400',modal);
+  const velha=campo('Senha atual','password',modal),nova=campo('Senha nova','password',modal);
+  velha.autocomplete=nova.autocomplete='new-password';
+  const bt=el('button','Salvar',BT,modal);
+  el('button','Fechar',BT,modal).onclick=()=>modal.remove();
+  bt.onclick=()=>{const u=auth.currentUser;
+   if(!u)return m.textContent='Você saiu da conta. Entre de novo.';
+   if(nova.value.length<6)return m.textContent='A senha nova precisa de 6 ou mais.';
+   if(nova.value===velha.value)return m.textContent='A senha nova está igual à atual. Apague e digite outra.';
+   m.textContent='Salvando...';bt.disabled=true;
+   const t=setTimeout(()=>{m.textContent='Demorou demais. Veja a internet e tente de novo.';bt.disabled=false},15000);
    u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,velha.value))
-   .then(()=>u.updatePassword(nova.value)).then(()=>modal.remove())
-   .catch(()=>m.textContent='Confira as senhas (a nova precisa de 6 ou mais).')};
+   .then(()=>u.updatePassword(nova.value))
+   .then(()=>{clearTimeout(t);m.textContent='Senha trocada!';setTimeout(()=>modal.remove(),2000)})
+   .catch(e=>{clearTimeout(t);bt.disabled=false;m.textContent=/password|credential/.test(e.code)?'Senha atual errada.':'Erro: '+e.code})};
  }
  auth.onAuthStateChanged(u=>{
   refs.forEach(r=>r.off());refs=[];liberado=false;sala.style.display='none';
