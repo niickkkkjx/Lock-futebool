@@ -2919,6 +2919,99 @@ function inicia(){
 }
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+(()=>{
+let peer,con,host,code='',last=0,fim=0,in2={x:0,z:0,run:0},chatEnd=0,box,list,left;
+const up=()=>con&&con.open, tx=o=>{if(up())con.send(o)};
+const ACT=['thu','ped','car','grb','lan','dr','dl','df','jmp','thr','dri','pas','sho','cro','tri'];
+const css=document.createElement('style');css.textContent='#ocb{position:fixed;right:8px;top:64px;z-index:100000}#oc{position:fixed;right:8px;top:100px;width:240px;background:#000d;border-radius:10px;padding:8px;z-index:100000;font-size:13px}#ol{height:120px;overflow:auto;word-break:break-word}#oi{width:160px}';document.head.appendChild(css);
+const btn=document.createElement('button');btn.id='ocb';btn.textContent='💬 Chat';
+box=document.createElement('div');box.id='oc';box.innerHTML='<div id="ot"></div><div id="ol"></div><input id="oi" maxlength="120" placeholder="Mensagem"> <button id="os">Enviar</button>';
+btn.hidden=box.hidden=true;document.body.append(btn,box);
+list=box.querySelector('#ol');left=box.querySelector('#ot');const inp=box.querySelector('#oi');
+btn.onclick=()=>box.hidden=!box.hidden;
+for(const el of[btn,box])for(const ev of['pointerdown','pointerup','keydown','keyup','touchstart'])el.addEventListener(ev,e=>e.stopPropagation());
+const add=(who,t)=>{const d=document.createElement('div');d.textContent=who+': '+t;list.appendChild(d);list.scrollTop=1e9};
+const clear=()=>{list.textContent='';inp.value=''};
+const send=()=>{const t=inp.value.trim().slice(0,120);if(!t||!up())return;tx({c:t});add('Você',t);inp.value=''};
+box.querySelector('#os').onclick=send;inp.addEventListener('keydown',e=>{if(e.key=='Enter')send()});
+
+function drop(msg){
+ const p=peer;peer=null;if(!p)return;const c=con;con=null;
+ clear();btn.hidden=box.hidden=true;
+ try{c&&c.open&&c.send({bye:1});setTimeout(()=>p.destroy(),200)}catch(e){}
+ if(M){M.o.end=()=>{};_end()}
+ if(msg)show('<h2>🌐 Jogo online</h2><div class="card">'+msg+'</div>'+back);
+}
+function open(h,c){
+ if(!window.Peer)return status('Sem internet: o modo online não carregou.');
+ drop();host=h;code=c;fim=0;in2={x:0,z:0,run:0};
+ peer=h?new Peer('lockfut-'+c):new Peer();
+ peer.on('error',e=>drop(e.type=='peer-unavailable'?'Sala não encontrada.':'Falha na conexão. Tente de novo.'));
+ if(h)peer.on('connection',k=>{if(con)return k.on('open',()=>k.close());wire(k)});
+ else peer.on('open',()=>wire(peer.connect('lockfut-'+c)));
+}
+function wire(k){
+ con=k;last=Date.now();
+ k.on('open',()=>{clear();btn.hidden=false;last=Date.now();chatEnd=Date.now()+3e5;
+  if(host){const h=+window._oh,a=+window._oa;tx({go:[h,a]});start(h,a)}});
+ k.on('data',d=>{if(con!==k)return;last=Date.now();get(d)});
+ k.on('close',()=>{if(con===k)drop('O outro jogador saiu. O chat foi apagado.')});
+}
+function start(h,a){
+ startMatch({h,a,r0:T[h][3],r1:T[a][3],end:(x,y)=>{}});
+ skipIntro();
+}
+function get(d){
+ if(d.bye)return drop('O outro jogador saiu. O chat foi apagado.');
+ if(typeof d.c=='string')return add('Adversário',d.c.slice(0,120));
+ if(d.clr){clear();chatEnd=Date.now()+3e5;return}
+ if(host){
+  if(d.i)in2={x:+d.i[0]||0,z:+d.i[1]||0,run:d.i[2]?1:0};
+  if(ACT.includes(d.a)&&M&&M.h2){const h=M.hum,i=M.in;M.hum=M.h2;M.in=in2;try{_act(d.a)}finally{if(M){M.hum=h;M.in=i}}}
+  return}
+ if(d.go)return start(d.go[0],d.go[1]);
+ if(d.fim){fim=1;if(M){M.o.end=()=>{};_end()}
+  show('<h2>Fim de jogo</h2><div class="card">'+(+d.fim[0])+' x '+(+d.fim[1])+'<br>Fique na sala para conversar.</div><button class="b" onclick="onSair()">Sair da sala</button>');return}
+ if(d.s&&M){const s=d.s;
+  s.p.forEach((v,i)=>{const p=M.P[i];if(p)Object.assign(p,v)});
+  Object.assign(M.b,s.b);M.t=s.t;M.s=s.sc;M.cel=s.cel;M.own=M.P[s.own]||null;M.hum=M.P[s.h2]||null;$('#msg').textContent=s.msg;
+  M.bm.position.set(M.b.x,M.b.y+.5,M.b.z)}
+}
+const K=['x','z','d','mv','k','slv','sl','de','dz','dv','bl','jp','gr','th','kk','cel','cs','rag','gone'];
+setInterval(()=>{
+ if(!peer||!up())return;
+ if(Date.now()-last>10000)return drop('A conexão caiu. O chat foi apagado.');
+ const s=Math.max(0,Math.ceil((chatEnd-Date.now())/1000));
+ left.textContent='Apaga em '+(s/60|0)+':'+String(s%60).padStart(2,'0');
+ if(host){
+  if(!s){clear();chatEnd=Date.now()+3e5;tx({clr:1})}
+  if(M&&!fim)tx({s:{p:M.P.map(p=>Object.fromEntries(K.map(k=>[k,p[k]??null]))),b:{...M.b},t:M.t,sc:M.s,cel:M.cel,own:M.P.indexOf(M.own),h2:M.P.indexOf(M.h2),msg:$('#msg').textContent}});else tx({ping:1});
+ }else tx(M?{i:[M.in.x,M.in.z,M.in.run]}:{ping:1});
+},60);
+
+const _ai=ai;ai=p=>peer&&host&&p===M.h2?[in2.x,in2.z,in2.run]:_ai(p);
+const _upd=upd;upd=dt=>{
+ if(peer&&!host){if(M.intro>0)_upd(dt);return}
+ if(peer&&M.b){const b=M.b,o=M.own;
+  if(o&&o.t==1&&!o.gk)M.h2=o;
+  else if(!M.h2||M.h2.gone||M.t>(M.l2||0)){M.l2=M.t+1;M.h2=M.P.filter(p=>p.t==1&&!p.gk&&!p.gone).sort((a,c)=>Math.hypot(a.x-b.x,a.z-b.z)-Math.hypot(c.x-b.x,c.z-b.z))[0]}}
+ _upd(dt)};
+const _act=act;act=k=>{if(peer&&!host)return tx({a:k});_act(k)};
+const _end=endM;endM=()=>{if(peer&&host){fim=1;const s=M.s;tx({fim:[s[0],s[1]]});M.o.end=(x,y)=>show('<h2>Fim de jogo</h2><div class="card">'+x+' x '+y+'<br>Fique na sala para conversar.</div><button class="b" onclick="onSair()">Sair da sala</button>')}_end()};
+$('#ex').addEventListener('click',()=>{if(peer){drop();menu()}});
+addEventListener('pagehide',()=>drop());
+
+const status=t=>{const e=$('#ost');if(e)e.textContent=t};
+window.onSair=()=>{drop();menu()};
+window.online=()=>{drop();show('<h2>🌐 Jogar online</h2><div class="card">Seu time <select id="oh">'+opts(0)+'</select><br>Time do amigo <select id="oa">'+opts(1)+'</select><br><button class="b" onclick="onCriar()">Criar sala</button></div><div class="card">Código <input id="oc2" maxlength="5" style="width:100px;text-transform:uppercase"> <button class="b" onclick="onEntrar()">Entrar na sala</button></div><p id="ost"></p><button class="b" onclick="onSair()">Voltar</button>')};
+window.onCriar=()=>{window._oh=$('#oh').value;window._oa=$('#oa').value;const c=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');open(true,c);status('Código da sala: '+c+' — envie ao seu amigo e espere aqui.')};
+window.onEntrar=()=>{const c=$('#oc2').value.trim().toUpperCase();if(c.length!=5)return status('Digite o código de 5 letras.');open(false,c);status('Conectando…')};
+const _menu=menu;menu=(...a)=>{_menu(...a);ui.insertAdjacentHTML('beforeend','<button class="b" onclick="online()">🌐 Jogar online</button>')};
+if(ui.textContent.includes('Menu principal'))menu();
+})();
+</script>
 </body></html>
 
 <script>
