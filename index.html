@@ -3012,6 +3012,62 @@ const _menu=menu;menu=(...a)=>{_menu(...a);ui.insertAdjacentHTML('beforeend','<b
 if(ui.textContent.includes('Menu principal'))menu();
 })();
 </script>
+<script>
+(()=>{
+const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+let app,auth,db,pronto,caixa,aviso,corpo,timer;
+const chaves=()=>Object.keys(localStorage).filter(k=>k.startsWith('lf_')&&k!='lf_senha'&&k!='lf_nuvem');
+const ligado=()=>{try{return auth&&auth.currentUser&&localStorage.getItem('lf_nuvem')==auth.currentUser.uid}catch(e){return false}};
+const script=n=>new Promise((ok,erro)=>{const s=document.createElement('script');s.onload=ok;s.onerror=()=>{s.remove();erro()};s.src=V+n+'-compat.js';document.head.appendChild(s)});
+function liga(){return pronto||(pronto=(async()=>{
+ if(!window.firebase)await script('app');if(!firebase.auth)await script('auth');if(!firebase.database)await script('database');
+ app=firebase.apps.find(a=>a.name=='salva')||firebase.initializeApp(LF_FIREBASE,'salva');auth=app.auth();db=app.database();
+ await new Promise(ok=>{const f=auth.onAuthStateChanged(()=>{f();ok()})});
+ timer=timer||setInterval(()=>{if(ligado())salvar(true)},60000);
+})().catch(e=>{pronto=null;throw e}))}
+const ref=()=>db.ref('saves/'+auth.currentUser.uid);
+const diz=t=>{if(aviso)aviso.textContent=t};
+async function salvar(quieto){
+ try{const d={};for(const k of chaves())d[k]=localStorage.getItem(k);
+  await ref().set({quando:Date.now(),dados:JSON.stringify(d)});localStorage.setItem('lf_nuvem',auth.currentUser.uid);if(!quieto){tela();diz('✅ Progresso salvo no seu Gmail!')}
+ }catch(e){if(!quieto)diz('Não salvou. Confira a internet e as regras do Firebase.')}}
+async function baixar(){
+ try{const v=(await ref().get()).val();if(!v)return diz('Ainda não tem progresso salvo nesta conta.');
+  const d=JSON.parse(v.dados);chaves().forEach(k=>localStorage.removeItem(k));for(const k in d)localStorage.setItem(k,d[k]);
+  localStorage.setItem('lf_nuvem',auth.currentUser.uid);location.reload();
+ }catch(e){diz('Não consegui baixar. Confira a internet e as regras do Firebase.')}}
+const el=(t,txt,pai,css)=>{const e=document.createElement(t);e.textContent=txt||'';e.style.cssText=css||'';pai.appendChild(e);return e};
+const botao=(txt,f,pai)=>{const b=el('button',txt,pai||corpo,'display:block;width:100%;margin:6px 0;padding:10px;border:0;border-radius:8px;background:#ffd400;color:#000;font-weight:bold;font-size:15px');b.onclick=f;return b};
+const campo=(ph,tipo)=>{const i=el('input','',corpo,'box-sizing:border-box;width:100%;margin:5px 0;padding:10px;font-size:16px');i.placeholder=ph;i.type=tipo;return i};
+function tela(){
+ corpo.textContent='';const u=auth.currentUser;
+ if(u){el('p','Conectado: '+u.email,corpo);botao('☁️ Salvar meu progresso agora',()=>salvar());
+  const b=botao('⬇️ Carregar progresso salvo',()=>{if(b.dataset.ok)return baixar();b.dataset.ok=1;b.textContent='Toque de novo: substitui o progresso deste aparelho'});
+  el('small',ligado()?'Salvamento automático ligado (a cada 1 minuto).':'No celular novo, toque em Carregar. Para guardar o deste aparelho, toque em Salvar.',corpo);
+  botao('Sair do Gmail',async()=>{await auth.signOut();localStorage.removeItem('lf_nuvem');tela()});
+ }else{const m=campo('seunome@gmail.com','email'),s=campo('Senha do jogo (6 ou mais)','password');
+  el('small','Crie uma senha só para o jogo. Não use a senha do seu Gmail.',corpo);
+  const vai=async novo=>{const e=m.value.trim().toLowerCase();if(!e.endsWith('@gmail.com'))return diz('Digite um e-mail que termine em @gmail.com');
+   if(s.value.length<6)return diz('A senha precisa de 6 ou mais caracteres.');diz('Aguarde…');
+   try{await auth[novo?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](e,s.value);if(novo)await salvar(true);tela();diz(novo?(ligado()?'✅ Conta criada e progresso salvo!':'Conta criada, mas o progresso não salvou. Confira as regras do Firebase.'):'Você entrou!')}
+   catch(x){diz(x.code=='auth/email-already-in-use'?'Esse Gmail já tem conta. Toque em Entrar.':x.code=='auth/operation-not-allowed'?'Ative E-mail/senha no Firebase.':'Não deu certo. Confira o Gmail, a senha e a internet.')}};
+  botao('Criar conta',()=>vai(true));botao('Entrar',()=>vai(false));
+  botao('Esqueci a senha',async()=>{try{await auth.sendPasswordResetEmail(m.value.trim());diz('Enviei um link para o seu Gmail.')}catch(x){diz('Digite o seu Gmail primeiro.')}});
+ }
+}
+function abre(){
+ if(caixa)caixa.remove();
+ caixa=el('div','',document.body,'position:fixed;inset:0;z-index:2147483600;background:#000c;display:flex;align-items:center;justify-content:center;font-family:sans-serif');
+ const p=el('div','',caixa,'width:min(360px,92vw);max-height:94vh;overflow:auto;background:#101820;color:#fff;border-radius:14px;padding:14px');
+ el('h3','📧 Salvar conta com Gmail',p,'margin:0 0 6px');aviso=el('p','Carregando…',p,'color:#ffd400;margin:4px 0');corpo=el('div','',p);botao('Fechar',()=>caixa.remove(),p);
+ liga().then(()=>{diz('');tela()}).catch(()=>diz('Sem internet. Tente de novo.'));
+}
+const poe=()=>{if(typeof ui=='undefined'||document.getElementById('bt_gmail'))return;const b=document.createElement('button');b.id='bt_gmail';b.className='b';b.textContent='📧 Salvar com Gmail';b.onclick=abre;ui.appendChild(b)};
+const om=window.menu;if(om)window.menu=function(){om.apply(this,arguments);poe()};
+if(typeof ui!='undefined'&&ui.querySelector('button'))poe();
+try{if(localStorage.getItem('lf_nuvem'))liga().catch(()=>{})}catch(e){}
+})();
+</script>
 </body></html>
 
 <script>
