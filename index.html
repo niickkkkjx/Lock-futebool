@@ -1,6 +1,18 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Lock FOOTBALL</title>
 <meta name="claude:search" content="Jogo de futebol 3D no navegador chamado Lock FOOTBALL, com carreira de técnico, carreira de jogador de 15 a 42 anos, partida rápida, 6 slots de save e botões de correr, driblar, chutar, passar e dar carrinho com queda ragdoll. Funciona no celular e no computador.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+(()=>{
+ const menor=Math.min(screen.width,screen.height);
+ if(window!==window.top||!navigator.maxTouchPoints||menor>=600||innerWidth<screen.width*1.3)return;
+ window.stop();
+ document.documentElement.innerHTML='<head><title>LOCK FOOTBALL</title></head><body style="margin:0;overflow:hidden;background:#000"></body>';
+ const f=document.createElement('iframe');f.allow='autoplay; fullscreen';f.style.cssText='position:fixed;left:0;top:0;border:0;transform-origin:0 0';
+ const ajusta=()=>{const k=innerWidth/screen.width;f.style.width=screen.width+'px';f.style.height=Math.round(innerHeight/k)+'px';f.style.transform='scale('+k+')'};
+ ajusta();addEventListener('resize',ajusta);f.src=location.href;document.body.appendChild(f);
+})();
+</script>
+
 <style>
 :root{--c1:#0a1a4a;--c2:#00d4ff}
 html,body{height:100%;margin:0;background:#07130b;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
@@ -839,7 +851,7 @@ const sp=(p.gk&&p.de>M.t&&p.dz!=null)?19:(p.gk&&(p.rush>M.t||p.back>M.t))?17:9*S
 refUp(dt);coachUp();linesUp(dt);autoSub();if(slideChk())return;if(M.own){const o=M.own;b.x=o.x+Math.cos(o.d)*1.1;b.z=o.z+Math.sin(o.d)*1.1+(o.k>0?Math.sin(M.t*25)*.6:0);b.y=0;b.vx=b.vz=b.vy=0;
 for(const q of P)if(!q.rag&&q.t!==o.t&&Math.hypot(q.x-o.x,q.z-o.z)<1.2&&Math.random()<(o.k>0?.6:1.2)*dt*(q.t?1:1.5)*(tem(q,'Muralha')?1.5:1)){if(M.t>(M.fc||0)&&Math.random()<.05){M.fc=M.t+10;M.last=q;return foul(q,o)}M.own=q;M.cd=.3;M.last=q;break}}
 else{b.vy-=25*dt;b.y+=b.vy*dt;if(b.y<=0){b.y=0;if(b.vy<-3){b.vy*=-.65;b.vx*=.84;b.vz*=.84;b.c=(b.c||0)*.6}else b.vy=0}
-if(b.c){const a=b.c*dt*.12,c=Math.cos(a),s=Math.sin(a),vx=b.vx;b.vx=vx*c-b.vz*s;b.vz=vx*s+b.vz*c;b.c*=Math.pow(.45,dt)}
+if(b.c){const a=0,c=Math.cos(a),s=Math.sin(a),vx=b.vx;b.vx=vx*c-b.vz*s;b.vz=vx*s+b.vz*c;b.c*=Math.pow(.45,dt)}
 const f=Math.pow(b.y>.1?.85:.5,dt);b.vx*=f;b.vz*=f;if(Math.abs(Math.abs(b.x)-XL)<.9&&Math.abs(Math.abs(b.z)-GW)<.6&&b.y<6.4){b.x=Math.sign(b.x)*(XL-1);b.vx*=-.6;$('#msg').textContent='💥 NA TRAVE!';M.msgT=1.2}b.x+=b.vx*dt;b.z+=b.vz*dt;
 if(Math.abs(b.z)>ZL)return out('LATERAL',1-(M.last?M.last.t:0),b.x*.95,Math.sign(b.z)*(ZL-.5));
 if(Math.abs(b.x)>XL){if(Math.abs(b.z)<GW&&b.y<6)return goal(b.x>0?0:1);const df=b.x>0?1:0,lt=M.last?M.last.t:0,sx=Math.sign(b.x);return lt==df?out('ESCANTEIO',1-df,sx*(XL-1),Math.sign(b.z||1)*(ZL-1)):out('TIRO DE META',df,sx*(XL-5),0)}
@@ -1915,9 +1927,9 @@ const fala=t=>{$('#msg').textContent=t;M.msgT=1.2};
 const chutar=()=>{const h=M&&M.hum;if(!h||M.own!==h||h.rag||M.pause>0||M.paused)return;if(!tipo)return oact('sho');
 if(tipo=='esq'){finta={h,t:0,z:[]};for(const q of M.P){if(q.t===h.t||q.gone||q.rag||Math.hypot(q.x-h.x,q.z-h.z)>(q.gk?45:7))continue;if(q.gk){q.de=M.t+.7;q.dz=h.z>0?-GW:GW}else{q.sc=M.t+2;finta.z.push([q,q.x,q.z])}}M.cd=.4;return fala(NOME.esq)}
 let a;if(tipo=='baixo'&&!h.t){const g=Math.atan2((h.z>0?-1:1)*(GW-1.2)-h.z,XL-h.x);if(Math.abs(Math.atan2(Math.sin(g-h.d),Math.cos(g-h.d)))<1.1)a=g}
-kick(h,'sho',a);if(M.own===h)return;const b=M.b;let v=1,curva=0;
-if(tipo=='baixo'){v=.72;b.vy=4.5;if(Math.random()<.4){curva=b.vz>0?-14:14;if(h.z>0)curva=-curva}b.c=curva}
-if(tipo=='dir'){v=1.4;b.vy=5}if(tipo=='cima'){v=.45;b.vy=17;b.c=0}b.vx*=v;b.vz*=v;fala(NOME[tipo]+(curva?' com curva!':'!'))};
+kick(h,'sho',a);if(M.own===h)return;const b=M.b;let v=1,curva=0;const alto=window.chuteTipo==1;
+if(tipo=='baixo'){v=.72;b.vy=4.5;if(false){curva=b.vz>0?-14:14;if(h.z>0)curva=-curva}b.c=curva}
+if(tipo=='dir'){v=1.4;b.vy=5}if(tipo=='cima'){v=.45;b.vy=17;b.c=0}b.vx*=v;b.vz*=v;if(alto)b.vy=Math.max(b.vy,13);fala(NOME[tipo]+(curva?' com curva!':'!'))};
 window.act=function(k){if(k=='sho'&&mira)return;return oact.apply(this,arguments)};
 addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#bt button');if(b&&b.dataset.k=='sho'&&typeof M!='undefined'&&M&&M.hum&&M.own===M.hum){mira=e.pointerId;tipo='';ox=e.clientX;oy=e.clientY;try{b.setPointerCapture(mira)}catch(_){}fala(NOME[''])}},true);
 addEventListener('pointermove',e=>{if(mira===null||e.pointerId!==mira)return;const sx=e.clientX-ox,sy=e.clientY-oy;if(Math.hypot(sx,sy)<26)return;const dx=PT()?sy:sx,dz=PT()?-sx:sy;tipo=Math.abs(dz)>Math.abs(dx)?(dz<0?'cima':'baixo'):(dx<0?'esq':'dir')},true);
@@ -1940,19 +1952,19 @@ linha.visible=true;linha.scale.x=len;linha.position.set(h.x+dx*len/2,.2,h.z+dz*l
 <script>
 /* ===== falta estilo jogo de carreira: batedor parado, câmera atrás da bola, chute arrastando o dedo ===== */
 (()=>{let pend=null,fk=null;
-const oout=window.out;window.out=function(m,t,x,z){const r=oout.apply(this,arguments);if(M&&String(m).startsWith('FALTA')&&t==0&&!M.coach&&!M.o.watch&&M.own&&Math.hypot(XL-x,z)<80)pend=M.own;return r};
+const oout=window.out;window.out=function(m,t,x,z){const r=oout.apply(this,arguments);if(M&&/FALTA|PÊNALTI/.test(m)&&t==0&&!M.coach&&!M.o.watch&&M.own&&Math.hypot(XL-x,z)<130){pend=M.own;pend.pen=/PÊNALTI/.test(m)}return r};
 const fim=()=>{if(!fk)return;fk.el.remove();$('#bt').style.visibility=$('#joy').style.visibility='';fk=null};
 function arma(k){const b=M.b,gx=XL,dx=gx-k.x,dz=-k.z,d=Math.hypot(dx,dz),ux=dx/d,uz=dz/d;M.hum=M.own=k;k.d=Math.atan2(uz,ux);b.x=k.x+ux*1.4;b.z=k.z+uz*1.4;b.y=0;b.vx=b.vz=b.vy=b.c=0;
-M.P.forEach(p=>{p.mv=0;p.sl=0;p.slv=0;p.rag=null;if(p===k||p.gone)return;if(p.gk){if(p.t){p.x=p.hx;p.z=clamp(-k.z*.08,-3,3);p.d=Math.PI}return}if(Math.hypot(p.x-b.x,p.z-b.z)<16||(p.x-b.x)*ux+(p.z-b.z)*uz>0&&Math.abs((p.x-b.x)*uz-(p.z-b.z)*ux)<9){const l=p.z<b.z?-1:1;p.x=clamp(p.x,-XL,XL-6);p.z=clamp(b.z+l*(17+Math.random()*6),-ZL,ZL)}});
-const dist=Math.min(10,d*.5);M.P.filter(p=>p.t&&!p.gk&&!p.gone).slice(0,4).forEach((p,i)=>{p.x=b.x+ux*dist-uz*(i-1.5)*1.25;p.z=b.z+uz*dist+ux*(i-1.5)*1.25;p.d=Math.atan2(-uz,-ux)});
-const el=document.createElement('div');el.style.cssText='position:fixed;left:0;right:0;top:56px;bottom:0;z-index:40;touch-action:none';el.innerHTML='<div style="position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font:800 16px system-ui;text-shadow:0 2px 6px #000;pointer-events:none">⚽ FALTA! Arraste o dedo em direção ao gol<br><small>Reto ou em curva · arraste mais longo para subir a bola</small></div><svg width="100%" height="100%" style="overflow:visible;pointer-events:none"><polyline fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/></svg>';
+if(!k.pen)M.P.forEach(p=>{p.mv=0;p.sl=0;p.slv=0;p.rag=null;if(p===k||p.gone)return;if(p.gk){if(p.t){p.x=p.hx;p.z=clamp(-k.z*.08,-3,3);p.d=Math.PI}return}if(Math.hypot(p.x-b.x,p.z-b.z)<16||(p.x-b.x)*ux+(p.z-b.z)*uz>0&&Math.abs((p.x-b.x)*uz-(p.z-b.z)*ux)<9){const l=p.z<b.z?-1:1;p.x=clamp(p.x,-XL,XL-6);p.z=clamp(b.z+l*(17+Math.random()*6),-ZL,ZL)}});
+const dist=Math.min(10,d*.5);if(!k.pen)M.P.filter(p=>p.t&&!p.gk&&!p.gone).slice(0,4).forEach((p,i)=>{p.x=b.x+ux*dist-uz*(i-1.5)*1.25;p.z=b.z+uz*dist+ux*(i-1.5)*1.25;p.d=Math.atan2(-uz,-ux)});
+const el=document.createElement('div');el.style.cssText='position:fixed;left:0;right:0;top:56px;bottom:0;z-index:40;touch-action:none';el.innerHTML='<div style="position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font:800 16px system-ui;text-shadow:0 2px 6px #000;pointer-events:none">⚽ '+(k.pen?'PÊNALTI':'FALTA')+'! Arraste o dedo em direção ao gol<br><small>Arraste mais longo para subir a bola</small></div><svg width="100%" height="100%" style="overflow:visible;pointer-events:none"><polyline fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/></svg>';
 document.body.appendChild(el);$('#bt').style.visibility=$('#joy').style.visibility='hidden';fk={k,el,ux,uz,d,m:M};
 let pts=null;const line=el.querySelector('polyline'),conv=e=>{const x=e.clientX,y=e.clientY;return PT()?[y,innerWidth-x]:[x,y]};
 const desenha=()=>{const r=PT()?56:-56;line.setAttribute('points',pts.map(p=>p[0]+','+(p[1]-56)).join(' '))};
 el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);pts=[conv(e)];desenha()};el.onpointermove=e=>{if(pts){pts.push(conv(e));desenha()}};el.onpointercancel=()=>{pts=null;line.setAttribute('points','')};
 el.onpointerup=e=>{if(!pts)return;pts.push(conv(e));const a=pts[0],z=pts[pts.length-1],vx=z[0]-a[0],sobe=a[1]-z[1],len=Math.hypot(vx,sobe);if(sobe<30){pts=null;line.setAttribute('points','');return}
 let bojo=0;for(const p of pts){const t=clamp((a[1]-p[1])/sobe,0,1),dv=p[0]-(a[0]+vx*t);if(Math.abs(dv)>Math.abs(bojo))bojo=dv}bate(clamp(vx/130,-1.7,1.7),clamp(len/260,.15,1.15),clamp(bojo/len,-.4,.4))}}
-function bate(lado,forca,curva){const{k,d}=fk,b=M.b,tz=lado*GW,ang=Math.atan2(tz-b.z,XL-b.x),dist=Math.hypot(XL-b.x,tz-b.z),v=clamp(40+dist*.55,48,82),T=dist/v*1.08,c=-curva*22,a=ang-c*.12*T/2,h=.6+forca*5;
+function bate(lado,forca,curva){const{k,d}=fk,b=M.b,tz=lado*GW,ang=Math.atan2(tz-b.z,XL-b.x),dist=Math.hypot(XL-b.x,tz-b.z),v=clamp(40+dist*.55,48,82),T=dist/v*1.08,c=0,a=ang-c*.12*T/2,h=.6+forca*5;
 fim();M.pause=0;k.fk=1;M.own=k;kick(k,'sho',a);b.vx=Math.cos(a)*v;b.vz=Math.sin(a)*v;b.vy=(h+12.5*T*T)/T;b.c=c;M.msgT=1.2;$('#msg').textContent=Math.abs(c)>2?'🌀 Cobrou com curva!':'⚽ Cobrou!'}
 const oup=window.upd;window.upd=function(dt){if(M&&pend&&!M.card&&!M.sub&&!M.rp&&!M.inj&&!M.paused){const k=pend;pend=null;if(M.P.includes(k)&&!k.gone)arma(k)}
 if(fk&&M&&fk.m===M){M.own=fk.k;fk.k.mv=0;fk.t=(fk.t||0)+dt;if(fk.t>1.2)$('#msg').textContent='';return}return oup.apply(this,arguments)};
@@ -3046,10 +3058,12 @@ function tela(){
   el('small',ligado()?'Salvamento automático ligado (a cada 1 minuto).':'No celular novo, toque em Carregar. Para guardar o deste aparelho, toque em Salvar.',corpo);
   botao('Sair do Gmail',async()=>{await auth.signOut();localStorage.removeItem('lf_nuvem');tela()});
  }else{const m=campo('seunome@gmail.com','email'),s=campo('Senha do jogo (6 ou mais)','password');
+  const fm=document.createElement('form');fm.onsubmit=x=>x.preventDefault();corpo.appendChild(fm);fm.append(m,s);m.name='username';m.autocomplete='username';s.name='password';s.autocomplete='current-password';
   el('small','Crie uma senha só para o jogo. Não use a senha do seu Gmail.',corpo);
   const vai=async novo=>{const e=m.value.trim().toLowerCase();if(!e.endsWith('@gmail.com'))return diz('Digite um e-mail que termine em @gmail.com');
    if(s.value.length<6)return diz('A senha precisa de 6 ou mais caracteres.');diz('Aguarde…');
-   try{await auth[novo?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](e,s.value);if(novo)await salvar(true);tela();diz(novo?(ligado()?'✅ Conta criada e progresso salvo!':'Conta criada, mas o progresso não salvou. Confira as regras do Firebase.'):'Você entrou!')}
+   try{await auth[novo?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](e,s.value);if(window.PasswordCredential)try{await navigator.credentials.store(new PasswordCredential({id:e,password:s.value,name:e}))}catch(x){}
+    if(novo)await salvar(true);tela();diz(novo?(ligado()?'✅ Conta criada e progresso salvo!':'Conta criada, mas o progresso não salvou. Confira as regras do Firebase.'):'Você entrou!')}
    catch(x){diz(x.code=='auth/email-already-in-use'?'Esse Gmail já tem conta. Toque em Entrar.':x.code=='auth/operation-not-allowed'?'Ative E-mail/senha no Firebase.':'Não deu certo. Confira o Gmail, a senha e a internet.')}};
   botao('Criar conta',()=>vai(true));botao('Entrar',()=>vai(false));
   botao('Esqueci a senha',async()=>{try{await auth.sendPasswordResetEmail(m.value.trim());diz('Enviei um link para o seu Gmail.')}catch(x){diz('Digite o seu Gmail primeiro.')}});
@@ -3066,6 +3080,85 @@ const poe=()=>{if(typeof ui=='undefined'||document.getElementById('bt_gmail'))re
 const om=window.menu;if(om)window.menu=function(){om.apply(this,arguments);poe()};
 if(typeof ui!='undefined'&&ui.querySelector('button'))poe();
 try{if(localStorage.getItem('lf_nuvem'))liga().catch(()=>{})}catch(e){}
+})();
+</script>
+<script>
+(()=>{const b=document.createElement('button');b.style.cssText='position:fixed;right:10px;top:38%;z-index:60;display:none;padding:10px 12px;border:0;border-radius:20px;font-weight:bold;font-size:14px';
+const pinta=()=>{const on=window.chuteTipo==1;b.textContent=on?'🚀 Chute alto: ON':'⚽ Chute alto: OFF';b.style.background=on?'#ffd400':'#222c';b.style.color=on?'#000':'#fff'};
+b.onclick=()=>{window.chuteTipo=window.chuteTipo==1?0:1;pinta()};pinta();document.body.appendChild(b);
+setInterval(()=>{const c=document.querySelector('#bt');b.style.display=c&&c.getClientRects().length&&getComputedStyle(c).visibility!='hidden'?'block':'none'},500)})();
+</script>
+<script>
+(()=>{let on=0;const b=document.createElement('button');b.style.cssText='position:fixed;right:10px;top:47%;z-index:60;display:none;padding:10px 12px;border:0;border-radius:20px;font-weight:bold;font-size:14px';
+const pinta=()=>{b.textContent=on?'🧤 Mover goleiro: ON':'🧤 Mover goleiro: OFF';b.style.background=on?'#ffd400':'#222c';b.style.color=on?'#000':'#fff'};
+b.onclick=()=>{on=!on;pinta()};pinta();document.body.appendChild(b);
+const ou=window.upd;window.upd=function(dt){
+ const g=on&&M&&!M.coach&&!M.paused&&M.P.find(p=>!p.t&&p.gk&&!p.gone);if(!g)return ou.apply(this,arguments);
+ const ix=M.in.x,iz=M.in.z,x=g.x,z=g.z;M.in.x=M.in.z=0;ou.apply(this,arguments);if(!M)return;M.in.x=ix;M.in.z=iz;
+ if(Math.hypot(ix,iz)>.2){let mx=ix,mz=iz;if(M.gkv){const a=Math.atan2(M.b.z-z,M.b.x-x);mx=Math.cos(a)*-iz-Math.sin(a)*ix;mz=Math.sin(a)*-iz+Math.cos(a)*ix}
+  g.x=Math.max(-XL,Math.min(-XL+22,x+mx*13*dt));g.z=Math.max(-GW-5,Math.min(GW+5,z+mz*13*dt));g.mv=11}};
+setInterval(()=>{const c=document.querySelector('#joy');b.style.display=typeof M!='undefined'&&M&&!M.coach&&c&&c.getClientRects().length?'block':'none'},500)})();
+</script>
+<script>
+(()=>{
+let auth,db,eu='',uid='',caixa,corpo,refs=[],pedidos={},amigos={},tela='lista';
+const el=(t,txt,pai,css)=>{const e=document.createElement(t);e.textContent=txt||'';e.style.cssText=css||'';pai.appendChild(e);return e};
+const BT='margin:3px;padding:8px 12px;border:0;border-radius:8px;background:#ffd400;color:#000;font-weight:bold;font-size:14px';
+const botao=el('button','👥 Amigos',document.body,BT+';position:fixed;right:150px;top:5px;z-index:2147482000');
+const para=()=>{refs.forEach(r=>r.off());refs=[]};
+const erro=()=>alertar('Não deu certo. Confira a internet e as regras do Firebase.');
+let aviso;const alertar=t=>{if(aviso)aviso.textContent=t};
+const ouve=(caminho,f)=>{const r=db.ref(caminho);r.on('value',s=>f(s.val()||{}),erro);refs.push(r)};
+let chatRef=null;const saiChat=()=>{if(chatRef){chatRef.off();chatRef=null}};
+function desenha(){
+ if(!caixa||tela!='lista')return;corpo.textContent='';
+ if(!uid){el('p','Entre na sua conta em 💬 Chat Online primeiro.',corpo);return}
+ el('p','Sua conta: '+eu,corpo,'margin:4px');
+ const i=el('input','',corpo,'width:62%;padding:8px;font-size:15px');i.placeholder='Nome da conta';
+ const res=el('div','',corpo);
+ el('button','🔍 Procurar',res,BT).onclick=async()=>{const n=i.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');if(!n)return;
+  try{const outro=(await db.ref('nomes/'+n).get()).val();achou.textContent='';
+   if(!outro)return alertar('Conta não encontrada.');if(outro==uid)return alertar('Essa é a sua conta.');alertar('');
+   el('b','👤 '+n,achou);if(amigos[outro])return el('span',' já é seu amigo',achou);
+   const b=el('button','➕ Pedir amizade',achou,BT);b.onclick=()=>db.ref(`pedidos/${outro}/${uid}`).set(eu).then(()=>{b.textContent='Pedido enviado ✔';b.disabled=true}).catch(erro);
+  }catch(e){erro()}};
+ const achou=el('div','',corpo,'margin:6px 0');
+ el('h4','Pedidos de amizade',corpo,'margin:8px 0 2px');
+ for(const[de,n]of Object.entries(pedidos)){const l=el('div',n+' ',corpo);
+  el('button','Aceitar',l,BT).onclick=()=>db.ref().update({[`amigos/${uid}/${de}`]:n,[`amigos/${de}/${uid}`]:eu,[`pedidos/${uid}/${de}`]:null}).catch(erro);
+  el('button','Recusar',l,BT+';background:#d8202a;color:#fff').onclick=()=>db.ref(`pedidos/${uid}/${de}`).remove().catch(erro)}
+ if(!Object.keys(pedidos).length)el('small','Nenhum pedido.',corpo);
+ el('h4','Amigos',corpo,'margin:8px 0 2px');
+ for(const[f,n]of Object.entries(amigos)){const l=el('div','',corpo);el('button','💬 '+n,l,BT).onclick=()=>conversa(f,n);
+  const r=el('button','Remover',l,BT+';background:#555;color:#fff');r.onclick=()=>{if(!r.dataset.ok){r.dataset.ok=1;r.textContent='Confirmar?';return}db.ref().update({[`amigos/${uid}/${f}`]:null,[`amigos/${f}/${uid}`]:null}).catch(erro)}}
+ if(!Object.keys(amigos).length)el('small','O chat abre depois que o pedido for aceito.',corpo);
+ botao.textContent='👥 Amigos'+(Object.keys(pedidos).length?' 🔴':'');
+}
+function conversa(f,n){
+ tela='chat';saiChat();corpo.textContent='';
+ el('button','⬅ Voltar',corpo,BT).onclick=()=>{saiChat();tela='lista';desenha()};el('b',' '+n,corpo);
+ const msgs=el('div','',corpo,'height:34vh;overflow:auto;margin:6px 0;background:#0006;padding:6px;border-radius:8px');
+ const t=el('input','',corpo,'width:66%;padding:8px;font-size:15px');t.maxLength=200;t.placeholder='Mensagem';
+ const caminho='dm/'+[uid,f].sort().join('/');
+ const manda=()=>{const v=t.value.trim();if(!v)return;t.value='';db.ref(caminho).push({uid,t:v}).catch(erro)};
+ el('button','Enviar',corpo,BT).onclick=manda;t.onkeydown=e=>{if(e.key=='Enter')manda()};
+ chatRef=db.ref(caminho).limitToLast(50);chatRef.on('child_added',s=>{const m=s.val();el('div',(m.uid==uid?'Você: ':n+': ')+m.t,msgs);msgs.scrollTop=1e6},erro);
+}
+botao.onclick=()=>{
+ if(caixa){caixa.remove();caixa=null;saiChat();return}
+ tela='lista';caixa=el('div','',document.body,'position:fixed;right:8px;top:44px;width:300px;max-height:80%;overflow:auto;z-index:2147483100;background:#101820;color:#fff;font-family:sans-serif;border-radius:12px;padding:10px');
+ aviso=el('div','',caixa,'color:#ffd400');corpo=el('div','',caixa);el('button','Fechar',caixa,BT).onclick=botao.onclick;
+ if(!db){corpo.textContent='Conectando… sem internet os amigos não abrem.';return}desenha();
+};
+const espera=setInterval(()=>{
+ if(!window.firebase||!firebase.auth||!firebase.database)return;const app=firebase.apps.find(a=>a.name=='[DEFAULT]');if(!app)return;clearInterval(espera);
+ auth=app.auth();db=app.database();
+ auth.onAuthStateChanged(u=>{para();saiChat();pedidos={};amigos={};uid='';eu='';tela='lista';botao.textContent='👥 Amigos';
+  if(u&&u.email&&u.email.endsWith('@lockfb.game')){uid=u.uid;eu=u.email.split('@')[0];db.ref('nomes/'+eu).set(uid).catch(erro);
+   ouve('pedidos/'+uid,v=>{pedidos=v;botao.textContent='👥 Amigos'+(Object.keys(v).length?' 🔴':'');desenha()});
+   ouve('amigos/'+uid,v=>{amigos=v;if(tela=='lista')desenha()})}
+  desenha()});
+},1000);
 })();
 </script>
 </body></html>
