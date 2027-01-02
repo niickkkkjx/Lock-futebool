@@ -3184,6 +3184,76 @@ function tecBoneco(){
  return nomeNaCena(mk(/^#/.test(c.su)?c.su:'#263238','#111111',{sk:c.sk||'#c68642',hr:c.hr||'#999999'}),c.name);
 }
 </script>
+<script>
+/* carta + boneco 3D no mercado; amigos + chat na conta */
+(()=>{
+const el=(t,txt,css,pai)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(css)e.style.cssText=css;if(pai)pai.appendChild(e);return e};
+let R,cena,cam,boneco,idAtual,cv,col,ref,ouvinte,msgs=[];
+const gira=()=>{if(!cv.isConnected){idAtual=null;return}if(boneco)boneco.rotation.y+=.015;R.render(cena,cam);requestAnimationFrame(gira)};
+function mercado(){
+ const d=document.querySelector('#th .d'),on=document.querySelector('#th .r.on');
+ if(!d||!on||d.dataset.ok)return;d.dataset.ok=1;d.style.position='relative';
+ const p=PL[+on.dataset.i],st=d.querySelectorAll('.st');
+ try{const c=el('div','','position:absolute;top:4px;right:6px;cursor:pointer',d);c.innerHTML=cartaJog(p,p.ovr,62);c.onclick=()=>cartaGrande(p.id,p.ovr)}catch(e){console.warn(e)}
+ if(!st.length)return;
+ try{
+  if(!R){cv=el('canvas');R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});cena=new THREE.Scene();cena.add(new THREE.AmbientLight(0xffffff,.85));const l=new THREE.DirectionalLight(0xffffff,.7);l.position.set(5,10,8);cena.add(l);cam=new THREE.PerspectiveCamera(30,1,.1,60)}
+  const y=st[0].offsetTop,h=st[st.length-1].offsetTop+st[st.length-1].offsetHeight-y,w=Math.round(d.clientWidth*.46);
+  cv.style.cssText=`position:absolute;left:27%;top:${y}px;pointer-events:none`;d.appendChild(cv);R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+  if(boneco)cena.remove(boneco);
+  const t=T[D.team],o=sc;sc=cena;boneco=mk(t[1],t[2],{full:p.name});sc=o;meshes.pop();
+  const b=new THREE.Box3().setFromObject(boneco),m=b.getCenter(new THREE.Vector3()),alt=b.max.y-b.min.y;
+  cam.position.set(m.x,m.y,m.z+alt*2.1);cam.lookAt(m);
+  const rodando=idAtual!=null;idAtual=p.id;if(!rodando)requestAnimationFrame(gira);
+ }catch(e){console.warn(e)}
+}
+const lidos=()=>{try{return JSON.parse(S.g('lf_amigos'))||[]}catch(e){return[]}};
+const limpo=n=>n.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+const user=()=>window.firebase&&firebase.apps.length?firebase.auth().currentUser:null;
+const solta=()=>{if(ref){ref.off('child_added',ouvinte);ref=null}msgs=[]};
+const CAIXA='background:rgba(10,20,50,.9);border-left:3px solid var(--c2);border-radius:6px;padding:8px;display:flex;flex-direction:column;min-height:0;flex:1';
+function monta(){
+ col=el('div','','position:fixed;right:8px;top:52px;bottom:8px;width:37%;display:flex;flex-direction:column;gap:8px;color:#fff;font:14px sans-serif;z-index:50',document.body);
+ const chat=el('div','',CAIXA,col);el('b','💬 Chat dos amigos','',chat);
+ const lista=el('div','','flex:1;overflow:auto;min-height:0',chat),linha=el('div','','display:flex;gap:4px',chat);
+ const txt=el('input','','flex:1;min-width:0;padding:6px',linha);txt.placeholder='Mensagem';txt.maxLength=200;
+ const env=el('button','Enviar','padding:6px 10px',linha);
+ const am=el('div','',CAIXA,col);el('b','👥 Amigos','',am);
+ const add=el('div','','display:flex;gap:4px',am),nome=el('input','','flex:1;min-width:0;padding:6px',add);nome.placeholder='Nome online do amigo';
+ const ok=el('button','Adicionar','padding:6px 10px',add),la=el('div','','flex:1;overflow:auto;min-height:0',am);
+ const pinta=()=>{lista.textContent='';const u=user();
+  if(!u){el('div','Entre no botão "💬 Chat Online" para conversar.','color:#ffd400',lista);return}
+  const eu=u.email.split('@')[0],f=lidos();
+  msgs.filter(m=>m.n===eu||f.includes(m.n)).forEach(m=>el('div',m.n+': '+m.t,'',lista));lista.scrollTop=1e9};
+ const amigos=()=>{la.textContent='';lidos().forEach(n=>{const r=el('div','','display:flex;justify-content:space-between;margin-top:4px',la);el('span',n,'',r);
+   el('button','Remover','',r).onclick=()=>{S.s('lf_amigos',JSON.stringify(lidos().filter(x=>x!==n)));amigos();pinta()}})};
+ ok.onclick=()=>{const n=limpo(nome.value),f=lidos();if(n&&!f.includes(n))S.s('lf_amigos',JSON.stringify([...f,n]));nome.value='';amigos();pinta()};
+ env.onclick=()=>{const u=user(),t=txt.value.trim();if(!u||!t)return;firebase.database().ref('chat').push({uid:u.uid,n:u.email.split('@')[0],t}).then(()=>{},()=>el('div','Não foi possível enviar.','color:#f88',lista));txt.value=''};
+ let quem;const liga=()=>{if(!chat.isConnected)return;const u=user(),id=u?u.uid:'';
+  if(id!==quem){quem=id;solta();if(u){ref=firebase.database().ref('chat').limitToLast(50);ouvinte=ref.on('child_added',s=>{msgs.push(s.val());pinta()})}pinta()}
+  setTimeout(liga,1000)};
+ amigos();liga();
+}
+function conta(){
+ const aberta=!!document.getElementById('ct_prev')&&ui.style.display!=='none';
+ if(aberta&&!col){ui.style.paddingRight='40%';monta()}
+ else if(!aberta&&col){solta();col.remove();col=null;ui.style.paddingRight=''}
+}
+new MutationObserver(()=>{mercado();conta()}).observe(ui,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+})();
+</script>
+<script>
+/* sem conta logada, não joga */
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('#ui button');
+ if(!b||b.closest('#pes')||!document.getElementById('pes')||/Conta|Config|Botões/.test(b.textContent))return;
+ let ok=false;try{const n=JSON.parse(S.g('lf_logado')),c=JSON.parse(S.g('lf_contas'));ok=!!n&&Object.hasOwn(c,n)}catch(x){}
+ if(ok)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ CONTA.tela('🔒 Para jogar, crie uma conta ou entre na sua.');
+ document.getElementById('ct_msg').scrollIntoView({block:'center'});
+},true);
+</script>
 </body></html>
 
 <script>
